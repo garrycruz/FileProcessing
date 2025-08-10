@@ -1,0 +1,29 @@
+import os
+from datetime import datetime
+
+def rename_jpg_files(directory):
+    # Check if the directory exists
+    if not os.path.exists(directory):
+        print(f"The directory '{directory}' does not exist.")
+        return
+
+    for filename in os.listdir(directory):
+        if filename.endswith('.jpg'):
+            try:
+                # Extract the date and time from the filename
+                date_str, time_str = filename[:-4].split('_')  # Remove '.jpg' and split
+                # Convert the extracted strings to a datetime object
+                date_time = datetime.strptime(date_str + time_str, '%Y%m%d%H%M%S')
+                # Format the new filename
+                new_filename = date_time.strftime('%Y-%m-%d %H.%M.%S') + '.jpg'
+                # Rename the file
+                old_file = os.path.join(directory, filename)
+                new_file = os.path.join(directory, new_filename)
+                os.rename(old_file, new_file)
+                print(f'Renamed: {old_file} to {new_file}')
+            except Exception as e:
+                print(f"Error processing file '{filename}': {e}")
+
+# Specify the directory containing your JPG files
+directory_path = 'E:\Pictures'  # Change this to your directory path
+rename_jpg_files(directory_path)
