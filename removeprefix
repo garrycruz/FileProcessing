@@ -1,0 +1,50 @@
+import os
+import re
+from datetime import datetime
+
+def rename_files_in_directory(directory):
+    # Define prefixes to strip from filenames
+    prefixes_pattern = re.compile(r'^(IMG_|VID_|PXL_|MOV_|PHOTO_)', re.IGNORECASE)
+
+    # Define the pattern for filenames like "20200615_103351"
+    pattern = re.compile(r"(\d{8})_(\d{6})")
+
+    # Loop through the files in the given directory
+    for filename in os.listdir(directory):
+        # ✅ Remove known camera prefixes first
+        cleaned_filename = prefixes_pattern.sub('', filename)
+
+        # Match only cleaned filenames that fit the pattern
+        match = pattern.match(cleaned_filename)
+        if match:
+            # Extract date and time from the cleaned filename
+            date_part = match.group(1)  # "20200615"
+            time_part = match.group(2)  # "103351"
+
+            # Get the file extension from the original filename
+            file_extension = os.path.splitext(filename)[1]
+
+            # Format date and time as "YYYY-MM-DD HH.MM.SS"
+            date_str = datetime.strptime(date_part, "%Y%m%d").strftime("%Y-%m-%d")
+            time_str = datetime.strptime(time_part, "%H%M%S").strftime("%H.%M.%S")
+
+            # Combine formatted date/time with extension
+            new_filename = f"{date_str} {time_str}{file_extension}"
+
+            # Get absolute file paths
+            old_file = os.path.join(directory, filename)
+            new_file = os.path.join(directory, new_filename)
+
+            # Avoid overwriting existing files
+            if os.path.exists(new_file):
+                print(f"⚠️ Skipped: {filename} (already exists as {new_filename})")
+                continue
+
+            # Rename the file
+            os.rename(old_file, new_file)
+            print(f"✅ Renamed: {filename} → {new_filename}")
+
+# ✅ Use a raw string for your Windows path
+directory = r"D:\Pictures"
+
+rename_files_in_directory(directory)
